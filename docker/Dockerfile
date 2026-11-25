@@ -7,7 +7,7 @@ RUN apk update &&\
     git submodule init &&\
     git submodule update &&\
     apk del git
-WORKDIR /etc/jamopp/jamopp.tests/target/src-bulk/TeaStore
+WORKDIR /etc/jamopp/jamopp-ext.tests/target/src-bulk/TeaStore
 RUN cp /etc/jamopp/mvnw ./mvnw &&\
     cp -r /etc/jamopp/.mvn ./.mvn &&\
     ./mvnw install -Dmaven.test.skip=true &&\
@@ -23,9 +23,9 @@ RUN ./mvnw package -Dmaven.test.skip=true
 
 FROM jdk-17-src
 
-COPY --from=build /etc/jamopp/jamopp.tests/target/jamopp.tests-6.0.0-SNAPSHOT.jar /app/jamopp.tests-6.0.0-SNAPSHOT.jar
-COPY --from=build /etc/jamopp/jamopp.tests/target/dependency /app/dependency/
-COPY --from=teastore-build /etc/jamopp/jamopp.tests/target/src-bulk/TeaStore /app/jamopp.tests/target/src-bulk/TeaStore/
+COPY --from=build /etc/jamopp/jamopp-ext.tests/target/jamopp-ext.tests-6.0.0-SNAPSHOT.jar /app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar
+COPY --from=build /etc/jamopp/jamopp-ext.tests/target/dependency /app/dependency/
+COPY --from=teastore-build /etc/jamopp/jamopp-ext.tests/target/src-bulk/TeaStore /app/jamopp-ext.tests/target/src-bulk/TeaStore/
 
 WORKDIR /app
-ENTRYPOINT ["java", "-jar", "/app/jamopp.tests-6.0.0-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-jar", "/app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar"]
