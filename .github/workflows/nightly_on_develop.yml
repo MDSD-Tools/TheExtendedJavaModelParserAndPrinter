@@ -9,10 +9,10 @@ jobs:
     uses: ./.github/workflows/build.yml
   deploy-nightly:
     needs: build
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Download P2 Repository
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v6
         with:
           name: p2-jamopp
           path: p2-jamopp
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: echo "DEPLOY_PATH=$( echo '${{ secrets.DEPLOYMENT_REMOTE_TARGET }}/extended-java-model-parser-and-printer' )" >> $GITHUB_ENV
       - name: Deploy to Updatesite
-        uses: PalladioSimulator/Palladio-Build-ActionsPipeline-Deployment@v3
+        uses: PalladioSimulator/Palladio-Build-ActionsPipeline-Deployment@master
         with:
           remote-user: ${{ secrets.DEPLOYMENT_REMOTE_USER }}
           remote-host: ${{ secrets.DEPLOYMENT_REMOTE_HOST }}
