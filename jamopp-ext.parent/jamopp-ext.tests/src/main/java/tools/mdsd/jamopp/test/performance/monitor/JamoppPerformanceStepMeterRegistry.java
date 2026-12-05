@@ -30,6 +30,9 @@ import java.util.concurrent.TimeUnit;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * A specialized Micrometer {@link StepMeterRegistry} for JaMoPP's performance tests.
+ */
 public class JamoppPerformanceStepMeterRegistry extends StepMeterRegistry {
     private static final Logger LOGGER = LogManager.getLogger(JamoppPerformanceStepMeterRegistry.class);
     private Path outputFile;
@@ -49,6 +52,7 @@ public class JamoppPerformanceStepMeterRegistry extends StepMeterRegistry {
             writer.append("\n");
 
             for (var meter : getMeters()) {
+                // Only writes meters for used heap memory since we currently track the memory only.
                 if (meter.getId().getName().equals(MonitorConstants.JVM_METER_USED_MEMORY)) {
                     writeMeter(writer, meter);
                 }

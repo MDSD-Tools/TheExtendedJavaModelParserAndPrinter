@@ -47,6 +47,11 @@ import tools.mdsd.jamopp.proxy.IJavaContextDependentURIFragmentCollector;
 import tools.mdsd.jamopp.test.ChartUtility;
 import tools.mdsd.jamopp.test.OutputUtility;
 
+/**
+ * This class executes a step-wise performance test, where metrics about each step of the resolution are captured.
+ * The performance test uses the second reference resolution variant.
+ * This test can run for multiple hours.
+ */
 public class StepwisePerformanceExecutor {
 	private static final Logger LOGGER = LogManager.getLogger("jamopp." + StepwisePerformanceExecutor.class.getSimpleName());
 	private static final String GIT_AUTHOR_NAME = "Extended JaMoPP - Stepwise Performance Test";
@@ -71,6 +76,9 @@ public class StepwisePerformanceExecutor {
 	private Git git;
 	private RevCommit lastCommit;
 
+	/**
+	 * Configures the parser for the second reference resolution variant.
+	 */
 	private void prepareParserOptionsForSecondVariant() {
 		ParserOptions.CREATE_LAYOUT_INFORMATION.setValue(Boolean.TRUE);
 		ParserOptions.REGISTER_LOCAL.setValue(Boolean.TRUE);
@@ -81,7 +89,17 @@ public class StepwisePerformanceExecutor {
 		ParserOptions.RESOLVE_ALL_BINDINGS.setValue(Boolean.FALSE);
 	}
 	
+	/**
+	 * Executes the actual test.
+	 * 
+	 * @param name name, which characterizes this test.
+	 * @param srcDirectory directory, from which Java code is parsed.
+	 * @param outputDirectory directory, in which a Git repository with the models is stored.
+	 * @throws IOException if there is an IO issue.
+	 * @throws GitAPIException if there is a Git issue.
+	 */
 	public void measurePerformance(String name, Path srcDirectory, Path outputDirectory) throws IOException, GitAPIException {
+		// First, checks on the parameters.
 		if (Files.notExists(srcDirectory) || !Files.isDirectory(srcDirectory)) {
 			throw new IllegalStateException("Given input directory '" + srcDirectory.toString() + "' does not exist or is not a directory.");
 		}
@@ -99,29 +117,35 @@ public class StepwisePerformanceExecutor {
         StepwiseEvaluationResult result = new StepwiseEvaluationResult();
 		result.setName(name);
 
+		// Create the parser. Test code is ignored, and only production code is considered.
 		JaMoPPJDTSingleFileParser parser = new JaMoPPJDTSingleFileParser();
 		parser.setExclusionPatterns(".*?src/test/.*?");
 
+		// The actual parsing.
 		LOGGER.info("Parsing the directory " + srcDirectory.toString());
         long millis = System.currentTimeMillis();
         ResourceSet set = parser.parseDirectory(srcDirectory);
         result.setParsingTime(System.currentTimeMillis() - millis);
 
+		// Step 0 represents the state after parsing and before any resolution takes place.
         EvaluationStepResult stepResult = new EvaluationStepResult();
         stepResult.setStep(0);
         stepResult.setTimeResolution(0);
         stepResult.setTotalProxies(IJavaContextDependentURIFragmentCollector.GLOBAL_INSTANCE.getContextDependentURIFragmentMap().size());
         result.addStep(stepResult);
 
+		// All model files are stored in a Git repository to save space.
 		var resultFile = outputDirectory.resolve(RESULTS_FILE_NAME);
 		var gitDir = outputDirectory.resolve(GIT_DIRECTORY_NAME);
 		this.git = Git.init().setDirectory(gitDir.toFile()).call();
 
+		// All models are stored without resolved references.
 		var outputResult = this.storeModelsAndCalculateSizeChanges(set, gitDir);
 		stepResult.setTimeModelSaving(outputResult.getRight());
 		outputResult.getLeft().forEach(stepResult::addChangedFiles);
 		this.saveResults(result, resultFile);
 		
+		// The loop for resolving references starts.
 		LOGGER.info("Resolving proxy objects.");
 		List<Resource> oldResources = List.of();
 		int iteration = 1;
@@ -155,6 +179,7 @@ public class StepwisePerformanceExecutor {
 			}
 		} while (oldResources.size() != set.getResources().size());
 		
+		// Perform cleanup and create the final charts.
 		this.lastCommit = null;
 		
 		this.git.getRepository().close();
@@ -170,7 +195,7 @@ public class StepwisePerformanceExecutor {
 	}
 	
 	private Pair<List<EvaluationStepFileChange>, Long> storeModelsAndCalculateSizeChanges(ResourceSet resourceSet, Path output) throws GitAPIException, IOException {
-		// Store all model, and reset the source models.
+		// Store all models, and reset the source models.
 		long storingTime = System.currentTimeMillis();
 		var result = OutputUtility.transferToOutput(resourceSet, output.toString(), OutputUtility.SUPPORTED_FILE_EXTENSION_XMI, true);
 		storingTime = System.currentTimeMillis() - storingTime;
@@ -219,22 +244,24 @@ public class StepwisePerformanceExecutor {
 	}
 
 	private void buildAndSaveCharts(StepwiseEvaluationResult result, Path outputDir) throws IOException {
-		// Planned graphs: iteration number (x axis) vs. following numbers on y axis
-		// memory consumption
+		// Chart for progress of number of total proxies, and chart for change in number of total proxies..
 		var currentData = result.getSteps().stream().mapToDouble(EvaluationStepResult::getTotalProxies).toArray();
 		ChartUtility.buildAndSaveChartWithDiff(currentData, CHARTS_PROXY_COUNT_TITLE, CHARTS_DEFAULT_X_AXIS_NAME,
 			CHARTS_PROXY_COUNT_Y_AXIS_NAME, outputDir.resolve(CHARTS_PROXY_COUNT_FILE_NAME));
 
+		// Chart for progress of resolution time.
 		currentData = result.getSteps().stream().mapToDouble(EvaluationStepResult::getTimeResolution).toArray();
 		ChartUtility.buildAndSaveChart(currentData, CHARTS_RESOLUTION_TIME_TITLE, CHARTS_DEFAULT_X_AXIS_NAME,
 			String.format(CHARTS_DEFAULT_TIME_Y_AXIS_NAME, ChartUtility.adjustTimeMillisecondsUnit(currentData)),
 			outputDir.resolve(CHARTS_RESOLUTION_TIME_FILE_NAME));
 
+		// Chart for progress of model saving time.
 		currentData = result.getSteps().stream().mapToDouble(EvaluationStepResult::getTimeModelSaving).toArray();
 		ChartUtility.buildAndSaveChart(currentData, CHARTS_MODEL_SAVING_TIME_TITLE, CHARTS_DEFAULT_X_AXIS_NAME,
 			String.format(CHARTS_DEFAULT_TIME_Y_AXIS_NAME, ChartUtility.adjustTimeMillisecondsUnit(currentData)),
 			outputDir.resolve(CHARTS_MODEL_SAVING_TIME_FILE_NAME));
 
+		// Calculates the number of files and model size per step.
 		double[] sizes = new double[currentData.length];
 		Map<String, Long> filesToSizes = new HashMap<>();
 
@@ -248,8 +275,10 @@ public class StepwisePerformanceExecutor {
 			sizes[index] = filesToSizes.entrySet().stream().mapToDouble(Map.Entry::getValue).sum();
 		}
 
+		// Chart for progress of number of model files, and chart for change in number of model files.
 		ChartUtility.buildAndSaveChartWithDiff(currentData, CHARTS_MODEL_COUNT_TITLE, CHARTS_DEFAULT_X_AXIS_NAME,
 			CHARTS_MODEL_COUNT_Y_AXIS_NAME, outputDir.resolve(CHARTS_MODEL_COUNT_FILE_NAME));
+		// Chart for progress of model size, and chart for change in model size.
 		ChartUtility.buildAndSaveChartWithDiff(sizes, CHARTS_MODEL_SIZE_TITLE, CHARTS_DEFAULT_X_AXIS_NAME,
 			CHARTS_MODEL_SIZE_Y_AXIS_NAME, outputDir.resolve(CHARTS_MODEL_SIZE_FILE_NAME));
 	}

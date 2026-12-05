@@ -19,11 +19,17 @@ package tools.mdsd.jamopp.test.performance.stepwise;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data structure for the results of a step-wise performance test.
+ */
 public class StepwiseEvaluationResult {
 	private String name;
 	private List<EvaluationStepResult> steps = new ArrayList<>();
 	private long parsingTime;
 
+	/**
+	 * @return name, which identifies the executed performance test.
+	 */
 	public String getName() {
 		return name;
 	}
@@ -32,6 +38,9 @@ public class StepwiseEvaluationResult {
 		this.name = name;
 	}
 	
+	/**
+	 * @return list of results for each single step.
+	 */
 	public List<EvaluationStepResult> getSteps() {
 		return steps;
 	}
@@ -40,6 +49,9 @@ public class StepwiseEvaluationResult {
 		this.steps.add(step);
 	}
 
+	/**
+	 * @return time in milliseconds for parsing the Java code into a model, on which the performance test executes.
+	 */
 	public long getParsingTime() {
 		return parsingTime;
 	}

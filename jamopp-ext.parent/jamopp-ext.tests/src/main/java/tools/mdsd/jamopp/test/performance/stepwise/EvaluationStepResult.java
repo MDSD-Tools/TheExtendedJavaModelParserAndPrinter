@@ -19,6 +19,9 @@ package tools.mdsd.jamopp.test.performance.stepwise;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data structure for the results of a single step in a step-wise performance test.
+ */
 public class EvaluationStepResult {
 	private int step;
 	private long timeResolution;
@@ -26,6 +29,9 @@ public class EvaluationStepResult {
 	private long totalProxies;
 	private List<EvaluationStepFileChange> changedFiles = new ArrayList<>();
 
+	/**
+	 * @return Number of this step.
+	 */
 	public int getStep() {
 		return step;
 	}
@@ -34,6 +40,9 @@ public class EvaluationStepResult {
 		this.step = step;
 	}
 	
+	/**
+	 * @return time in milliseconds for the resolution in this step.
+	 */
 	public long getTimeResolution() {
 		return timeResolution;
 	}
@@ -42,6 +51,9 @@ public class EvaluationStepResult {
 		this.timeResolution = totalDuration;
 	}
 
+	/**
+	 * @return time in milliseconds for saving the models on disk.
+	 */
 	public long getTimeModelSaving() {
 		return timeModelSaving;
 	}
@@ -50,6 +62,9 @@ public class EvaluationStepResult {
 		this.timeModelSaving = timeModelSaving;
 	}
 	
+	/**
+	 * @return number of all proxy elements after this resolution step.
+	 */
 	public long getTotalProxies() {
 		return totalProxies;
 	}
@@ -58,6 +73,9 @@ public class EvaluationStepResult {
 		this.totalProxies = totalProxies;
 	}
 	
+	/**
+	 * @return list of files that have changes in this step.
+	 */
 	public List<EvaluationStepFileChange> getChangedFiles() {
 		return changedFiles;
 	}

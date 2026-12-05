@@ -27,6 +27,9 @@ import org.knowm.xchart.XYSeries.XYSeriesRenderStyle;
 
 import tools.mdsd.jamopp.test.performance.PerformanceData;
 
+/**
+ * A utility for creating and saving charts, using the xchart library.
+ */
 public final class ChartUtility {
     public final static String DEFAULT_X_AXIS_TITLE = "# Measurement";
     private final static String UNIT_MILLISECONDS = "ms";
@@ -41,6 +44,14 @@ public final class ChartUtility {
 
     private ChartUtility() {}
 
+    /**
+     * Builds and saves charts for performance data. These charts include one for the parsing, resolution, recovery, and overall time.
+     * 
+     * @param dataName name, which identifies the set of charts.
+     * @param data the data container for the charts.
+     * @param outputDirectory path to directory, in which the charts will be stored.
+     * @throws IOException if a chart cannot be stored.
+     */
     public static void buildAndSaveChartsForPerformanceData(String dataName, PerformanceData data, Path outputDirectory) throws IOException {
         double[] parsingTimes = new double[data.getPoints().size()];
         double[] resolutionTimes = new double[parsingTimes.length];
@@ -66,6 +77,17 @@ public final class ChartUtility {
             DEFAULT_X_AXIS_TITLE, "Overall Time (" + adjustTimeMillisecondsUnit(overallTimes) + ")", outputDirectory.resolve(dataName + "-overall.pdf"));
     }
 
+    /**
+     * Builds and saves a chart for the given data. In addition, it creates a second chart for the differences
+     * between all two consecutive points in the given data.
+     * 
+     * @param data the given data.
+     * @param title title of the chart.
+     * @param xAxisTitle title of the x axis.
+     * @param yAxisTitle title of the y axis.
+     * @param chartFile path for storing the chart file.
+     * @throws IOException if the chart cannot be saved.
+     */
     public static void buildAndSaveChartWithDiff(double[] data, String title, String xAxisTitle, String yAxisTitle, Path chartFile) throws IOException {
         double[] diffData = new double[data.length <= 1 ? 0 : data.length - 1];
         for (var index = 0; index < diffData.length; index++) {
@@ -76,10 +98,31 @@ public final class ChartUtility {
         buildAndSaveChart(diffData, title + " (Diff)", xAxisTitle, yAxisTitle, chartFile.resolveSibling(chartFile.getFileName().toString() + "-diff.pdf"));
     }
 
+    /**
+     * Builds and saves a chart for given data.
+     * 
+     * @param data the given data.
+     * @param title title of the chart.
+     * @param xAxisTitle title of the x axis.
+     * @param yAxisTitle title of the y axis.
+     * @param chartFile path for the storing the chart file.
+     * @throws IOException if the chart cannot be saved.
+     */
     public static void buildAndSaveChart(double[] data, String title, String xAxisTitle, String yAxisTitle, Path chartFile) throws IOException {
         buildAndSaveChart(null, data, title, xAxisTitle, yAxisTitle, chartFile);
     }
 
+    /**
+     * Builds and saves a chart for the given data.
+     * 
+     * @param xData data of the x axis.
+     * @param yData data of the y axis.
+     * @param title title of the chart.
+     * @param xAxisTitle title of the x axis.
+     * @param yAxisTitle title of the y axis.
+     * @param chartFile path for storing the chart file.
+     * @throws IOException if the chart cannot be saved.
+     */
     public static void buildAndSaveChart(double[] xData, double[] yData, String title, String xAxisTitle, String yAxisTitle, Path chartFile) throws IOException {
         var chart = new XYChartBuilder().title(title).xAxisTitle(xAxisTitle).yAxisTitle(yAxisTitle).build();
         chart.getStyler().setDefaultSeriesRenderStyle(XYSeriesRenderStyle.Line).setLegendVisible(false);
@@ -93,6 +136,14 @@ public final class ChartUtility {
         VectorGraphicsEncoder.saveVectorGraphic(chart, chartFile.toAbsolutePath().toString(), VectorGraphicsFormat.PDF);
     }
 
+    /**
+     * Adjusts timing data in milliseconds in-place to a bigger unit (seconds, minutes, or hours)
+     * if the minimum value in the data is greater than a value of 1 in a unit and the difference
+     * between the minimum and maximum value in the data is in a resonable range for a unit.
+     * 
+     * @param data the data to adjust.
+     * @return the chosen time unit.
+     */
     public static String adjustTimeMillisecondsUnit(double[] data) {
         var min = Arrays.stream(data).min().getAsDouble();
         var minMaxDiff = Arrays.stream(data).max().getAsDouble() - min;

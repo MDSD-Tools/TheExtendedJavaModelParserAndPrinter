@@ -205,11 +205,23 @@ public class PerformanceTestExecutor {
 		return this.numberOfRepetitions;
 	}
 	
+	/**
+	 * Measures the actual performance.
+	 * 
+	 * @param name name of the performance test.
+	 * @param max the maximum number of repetitions to execute.
+	 * @param fullResolution true if the models are recursively resolved before the recovery.
+	 *                       If false, only model files existing after the parsing are resolved,
+	 *            			 and further models are not resolved.
+	 * @param recover true if the recovery should be executed. false otherwise.
+	 */
 	private void measurePerformance(String name, int max, boolean fullResolution, boolean recover) {
 		LOGGER.debug("Executing performance measurements for " + name);
 		JaMoPPJDTSingleFileParser parser = new JaMoPPJDTSingleFileParser();
+		// Test classes are ignored, assuming that they are contained in `src/test`.
 		parser.setExclusionPatterns(".*?src/test/.*?");
 		
+		// Previous measurements are not overriden. Instead, they are taken into account.
 		Path outputMeasurement = outputFolder.resolve(name + ".json");
 		PerformanceData result;
 		if (Files.exists(outputMeasurement)) {
@@ -217,23 +229,28 @@ public class PerformanceTestExecutor {
 		} else {
 			result = new PerformanceData();
 		}
-		int actualMax = Math.min(max, max - result.getPoints().size());
-		for (int i = 0; i < actualMax; i++) {
-			System.out.println("Measurement " + i + " for " + name);
+		int actualMaxIterations = Math.min(max, max - result.getPoints().size());
+
+		// Loop for each measurement.
+		for (int index = 0; index < actualMaxIterations; index++) {
+			System.out.println("Measurement " + index + " for " + name);
+
 			PerformanceDataPoint point = new PerformanceDataPoint();
+
 			long millis = System.currentTimeMillis();
 			ResourceSet set = parser.parseDirectory(inputFolder);
 			millis = System.currentTimeMillis() - millis;
 			point.setParseTime(millis);
+
 			if (fullResolution) {
 				millis = System.currentTimeMillis();
 				EcoreUtil.resolveAll(set);
 				millis = System.currentTimeMillis() - millis;
 			} else {
-				var ress = new HashSet<>(set.getResources());
+				var resourcesToResolve = new HashSet<>(set.getResources());
 				millis = System.currentTimeMillis();
-				for (Resource r : ress) {
-					EcoreUtil.resolveAll(r);
+				for (Resource resourceToResolve : resourcesToResolve) {
+					EcoreUtil.resolveAll(resourceToResolve);
 				}
 				millis = System.currentTimeMillis() - millis;
 			}
@@ -249,7 +266,9 @@ public class PerformanceTestExecutor {
 			result.addPoint(point);
 			PerformanceData.save(result, outputMeasurement);
 			
-			if (i == 0 && (fullResolution || recover)) {
+			// Only after the first iteration, the required disk space for the stored models is calculated.
+			// It is assumed that the space does not change for later iterations.
+			if (index == 0 && (fullResolution || recover)) {
 				try {
 					result.setStorage(measureStorage(set));
 				} catch (IOException e) {
@@ -258,6 +277,7 @@ public class PerformanceTestExecutor {
 				PerformanceData.save(result, outputMeasurement);				
 			}
 			
+			// Cleaning.
 			for (Resource res : set.getResources()) {
 				res.unload();
 			}
@@ -267,6 +287,13 @@ public class PerformanceTestExecutor {
 		LOGGER.debug("Finished measuring " + name);
 	}
 	
+	/**
+	 * Measures how much disk space stored models require.
+	 * 
+	 * @param resourceSet the ResourceSet with the Resources to save.
+	 * @return the result for different formats.
+	 * @throws IOException if the models cannot be saved.
+	 */
 	private List<StoragePerformance> measureStorage(ResourceSet resourceSet) throws IOException {
 		StoragePerformance javaStorage = new StoragePerformance();
 		javaStorage.setId(OutputUtility.SUPPORTED_FILE_EXTENSION_JAVA);

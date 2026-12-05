@@ -19,10 +19,13 @@ import tools.mdsd.jamopp.resource.JavaResource2Factory;
 import tools.mdsd.jamopp.test.performance.monitor.MemoryMonitor;
 import tools.mdsd.jamopp.test.performance.stepwise.StepwisePerformanceExecutor;
 
+/**
+ * Main class for the standalone execution of the performance tests.
+ */
 public final class PerformanceTestStandaloneMain {
     public final static Path DEFAULT_INPUT_PATH = Paths.get("target", "src-bulk", "TeaStore");
     public final static Path DEFAULT_OUTPUT_PATH = Paths.get("target", "tests", "output_performance");
-    private final static Path MAIN_ROOT_PATH = Paths.get("jamopp.tests").toAbsolutePath();
+    private final static Path MAIN_ROOT_PATH = Paths.get("jamopp-ext.tests").toAbsolutePath();
     private final static String OPTION_NAME_STEPWISE_TEST = "stepwise";
     private final static String OPTION_NAME_FULL_TEST = "full";
 

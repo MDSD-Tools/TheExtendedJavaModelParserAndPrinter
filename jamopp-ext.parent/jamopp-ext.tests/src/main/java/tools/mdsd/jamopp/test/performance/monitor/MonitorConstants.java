@@ -16,10 +16,25 @@
 
 package tools.mdsd.jamopp.test.performance.monitor;
 
+/**
+ * Constants for the memory monitoring.
+ */
 public final class MonitorConstants {
+    /**
+     * Prefix for a line, in which the time stamp for a publish of measurements is stored.
+     */
     public static final String PUBLISHED_TIME_LINE_PREFIX = "=Pub: ";
+    /**
+     * Key for meters that measure a part of the used JVM memory.
+     */
     public static final String JVM_METER_USED_MEMORY = "jvm.memory.used";
+    /**
+     * Key for the {@link JVM_METER_USED_MEMORY}'s area tag, which stores which part of the JVM memory is measured.
+     */
     public static final String JVM_METER_TAG_KEY_AREA = "area";
+    /**
+     * Possible value for the {@link JVM_METER_TAG_KEY_AREA}, which signals that the heap memory was measured.
+     */
     public static final String JVM_METER_TAG_VALUE_HEAP = "heap";
 
     private MonitorConstants() {}

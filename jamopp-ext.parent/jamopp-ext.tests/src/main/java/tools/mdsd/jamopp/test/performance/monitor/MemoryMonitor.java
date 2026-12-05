@@ -31,14 +31,25 @@ import io.micrometer.core.instrument.Statistic;
 import io.micrometer.core.instrument.binder.jvm.JvmMemoryMetrics;
 import tools.mdsd.jamopp.test.ChartUtility;
 
+/**
+ * This class supports monitoring the used heap memory during program execution.
+ */
 public class MemoryMonitor {
     private boolean initialized = false;
     private Path outputFile;
 
+    /**
+     * Creates a new instance.
+     * 
+     * @param outputFile Path to file, in which the collected data is stored.
+     */
     public MemoryMonitor(Path outputFile) {
         this.outputFile = outputFile;
     }
 
+    /**
+     * Initializes the monitor, and starts the measurements.
+     */
     public void initialize() {
         if (this.initialized) {
             return;
@@ -55,30 +66,43 @@ public class MemoryMonitor {
         this.initialized = true;
     }
 
+    /**
+     * Stops the monitor from measuring.
+     */
     public void stop() {
         Metrics.globalRegistry.close();
     }
 
+    /**
+     * Reads existing measurement data, and creates charts based on them.
+     * @throws IOException
+     */
     public void readDataAndCreateChart() throws IOException {
         var data = readAndParseMonitorData();
         createMemoryChart(data);
     }
 
+    /**
+     * Reads and parses the monitor's data.
+     */
     private List<MeasurementFrame> readAndParseMonitorData() throws IOException {
         List<MeasurementFrame> frames = new ArrayList<>();
         MeasurementFrame currentFrame = new MeasurementFrame();
         Gson gson = new Gson();
 
+        // The data is stored in a text file with one data point per line.
         try (var reader = Files.newBufferedReader(outputFile)) {
             String readLine;
 
             while ((readLine = reader.readLine()) != null) {
                 if (readLine.startsWith(MonitorConstants.PUBLISHED_TIME_LINE_PREFIX)) {
+                    // If a line starts with this prefix, it includes the time stamp when the following measurements were stored.
                     currentFrame = new MeasurementFrame();
                     frames.add(currentFrame);
                     long time = Long.parseLong(readLine.substring(MonitorConstants.PUBLISHED_TIME_LINE_PREFIX.length()));
                     currentFrame.measurementTime = time;
                 } else {
+                    // A data point in JSON format.
                     var measurement = gson.fromJson(readLine, Measurement.class);
                     currentFrame.measurements.add(measurement);
                 }
@@ -88,11 +112,20 @@ public class MemoryMonitor {
         return frames;
     }
 
+    /**
+     * Creates a chart for the progress of the used heap memory.
+     * 
+     * @param data the measurement data for the heap memory.
+     * @throws IOException if the chart cannot be written.
+     */
     private void createMemoryChart(List<MeasurementFrame> data) throws IOException {
+        // X values represent the points in time, where the memory was measured.
+        // They are relative to the first point in time (data.get(0).measurementTime), which is set to 0.
         double[] xValues = new double[data.size()];
         double[] yUsedMemory = new double[xValues.length];
         long lastTime = 0;
 
+        // Reduce each measurement frame to its x and y value.
         for (var index = 0; index < xValues.length; index++) {
             var frame = data.get(index);
             if (index != 0) {
@@ -103,6 +136,8 @@ public class MemoryMonitor {
 
             lastTime = frame.measurementTime;
             
+            // A measurement frame contains multiple measurements for the used heap because
+            // the size of the different heap generations are recorded.
             yUsedMemory[index] = frame
                 .measurements
                 .stream()
@@ -124,11 +159,17 @@ public class MemoryMonitor {
             "Used Memory", "Time (ms)", "Used Memory (bytes)", outputFile.resolveSibling("memory.pdf"));
     }
 
+    /**
+     * Data structure for a collection of measurements at one point in time.
+     */
     private static class MeasurementFrame {
         private long measurementTime;
         private List<Measurement> measurements = new ArrayList<>();
     }
 
+    /**
+     * Data structure for a single measurement.
+     */
     private static class Measurement {
         private String name;
         private String baseUnit;
@@ -136,11 +177,17 @@ public class MemoryMonitor {
         private MeasurementValue[] values;
     }
 
+    /**
+     * A key value pair, which adds further information to a measurement..
+     */
     private static class Tag {
         private String key;
         private String value;
     }
 
+    /**
+     * A concrete measurement value with its type.
+     */
     private static class MeasurementValue {
         private double value;
         private Statistic statistic;

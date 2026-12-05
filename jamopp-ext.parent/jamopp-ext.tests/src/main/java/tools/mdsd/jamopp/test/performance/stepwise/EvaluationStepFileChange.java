@@ -16,10 +16,16 @@
 
 package tools.mdsd.jamopp.test.performance.stepwise;
 
+/**
+ * Data structure for a changed model file in a single step of the step-wise performance test.
+ */
 public class EvaluationStepFileChange {
 	private String path;
 	private long newSize;
 
+	/**
+	 * @return Path of the file.
+	 */
 	public String getPath() {
 		return path;
 	}
@@ -28,6 +34,9 @@ public class EvaluationStepFileChange {
 		this.path = path;
 	}
 	
+	/**
+	 * @return new size of the file.
+	 */
 	public long getNewSize() {
 		return newSize;
 	}

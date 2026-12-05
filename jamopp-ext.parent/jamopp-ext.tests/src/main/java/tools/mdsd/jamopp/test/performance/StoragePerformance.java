@@ -13,13 +13,16 @@
 
 package tools.mdsd.jamopp.test.performance;
 
+/**
+ * Represents how much disk space stored models take.
+ */
 public class StoragePerformance {
 	private String id;
 	private long takenStorageByCodeFiles;
 	private long takenStorage;
 	private long overallFiles;
 	private long codeFiles;
-	
+
 	public String getId() {
 		return id;
 	}
@@ -28,6 +31,12 @@ public class StoragePerformance {
 		this.id = id;
 	}
 	
+	/**
+	 * Disk space in bytes by files originating from Java source files.
+	 * They do not include class files or artificially created model files.
+	 * 
+	 * @return the used disk space in bytes.
+	 */
 	public long getTakenStorageByCodeFiles() {
 		return takenStorageByCodeFiles;
 	}
@@ -36,6 +45,12 @@ public class StoragePerformance {
 		this.takenStorageByCodeFiles = takenStorageByCodeFiles;
 	}
 	
+	/**
+	 * Disk space in bytes by all modell files, including Java source, class, and
+	 * artificially created model files.
+	 * 
+	 * @return the used disk space in bytes.
+	 */
 	public long getTakenStorage() {
 		return takenStorage;
 	}
@@ -44,6 +59,9 @@ public class StoragePerformance {
 		this.takenStorage = takenStorage;
 	}
 	
+	/**
+	 * @return the number of all model files.
+	 */
 	public long getOverallFiles() {
 		return overallFiles;
 	}
@@ -52,6 +70,10 @@ public class StoragePerformance {
 		this.overallFiles = overallFiles;
 	}
 	
+	/**
+	 * @return the number of model files originating from Java source files,
+	 *         excluding class and artificially created model files.
+	 */
 	public long getCodeFiles() {
 		return codeFiles;
 	}
