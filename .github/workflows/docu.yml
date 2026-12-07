@@ -28,6 +28,7 @@ jobs:
           path: ./jamopp-ext.doc/build/
   deploy-docu:
     runs-on: ubuntu-24.04
+    if: github.ref_name == 'develop'
     needs: build-docu
     permissions:
       pages: write
