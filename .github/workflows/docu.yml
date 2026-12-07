@@ -3,7 +3,7 @@ on:
   push:
     branches:
       - 'develop'
-  workflow_call:
+  pull_request:
 jobs:
   build-docu:
     runs-on: ubuntu-24.04
