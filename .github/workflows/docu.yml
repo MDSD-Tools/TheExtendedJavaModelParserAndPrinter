@@ -25,7 +25,7 @@ jobs:
       - name: Upload Docu Artifacts
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./build/
+          path: ./jamopp-ext.doc/build/
   deploy-docu:
     runs-on: ubuntu-24.04
     needs: build-docu
