@@ -8,11 +8,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [6.0.0] - 2026-12-18
+
+### Added
+
 - Trivial recovery strategy to generate model elements for unresolved proxy objects
 - Parser: `TextBlock`s are converted to `TextBockReference`s so that model elements are generated for text blocks
-- Performance Test:
-    - Performs trivial recovery
-	- Measures model storage
+- Performance tests:
+    - Performs trivial recovery with different parsing configurations
+	- Measures model storage and execution times for parsing, resolution, recovery
+    - Step-wise measurement for full second reference resolution variant
+- Initial user and developer documentation, hosted at https://mdsd.tools/TheExtendedJavaModelParserAndPrinter/ (GitHub Pages), built with [Docusaurus 3.10](https://docusaurus.io)
 
 ### Changed
 
@@ -30,16 +46,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     - Apache Commons Bytecode Engineering Library 6.7.0
 	- Apache Log4j 2 2.20.0
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - First variant: always returns an empty model (temporary fix to not end in an endless loop)
 - Class file parser: creates bodies for methods and constructors
-
-### Security
 
 ## [5.1.0] - 2022-01-21
 
@@ -104,7 +114,8 @@ Originally, developed by DevBoost GmbH and Software Technology Group, Dresden Un
 - Tests for the parsing (checks if generated model contains the expected elements)
 - Tests for the parsing and printing (checks if printed code is equal to parsed code by parsing both source codes with Eclipse JDT and comparing the resulting ASTs)
 
-[Unreleased]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/compare/releases/5.1.0...HEAD
+[Unreleased]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/compare/releases/6.0.0...HEAD
+[6.0.0]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/compare/releases/6.0.0...HEAD
 [5.1.0]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/compare/8bc07...releases/5.1.0
 [development after 1.4.0]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/compare/e46b0...8bc07
 [1.4.0]: https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/commit/e46b0003803a8ccda7c3aa380ff2c759937d1ccb

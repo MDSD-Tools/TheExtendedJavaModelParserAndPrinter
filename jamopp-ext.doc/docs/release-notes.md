@@ -7,7 +7,7 @@ sidebar_label: Release Notes
 
 This document summarizes the most important changes for all releases. For further changes, we also provide a [CHANGELOG](https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter/blob/develop/CHANGELOG.md).
 
-## Version 6.0.0 (Upcoming)
+## Version 6.0.0
 
 - Added the trivial recovery strategy to generate model elements for proxy objects
 - Migrated to MDSD Tools organization:
@@ -16,6 +16,7 @@ This document summarizes the most important changes for all releases. For furthe
     - Added a first user / developer documentation
 - Set minimum required Java version to Java 17
 - Supports Eclipse 2022-12
+- Added initial performance tests
 - Known Issue: first variant always returns an empty model (temporary fix for the `StackOverflowException`)
 
 ## Version 5.1
