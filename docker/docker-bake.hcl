@@ -14,5 +14,5 @@ target "jamopp" {
     jdk-17-src = "target:jdk-17-src"
   }
   network = "host"
-  tags = ["tools.mdsd/jamopp-ext-performance-tests:6.0.0-SNAPSHOT"]
+  tags = ["tools.mdsd/jamopp-ext-performance-tests:6.0.0"]
 }

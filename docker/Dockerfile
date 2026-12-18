@@ -23,9 +23,9 @@ RUN ./mvnw package -Dmaven.test.skip=true
 
 FROM jdk-17-src
 
-COPY --from=build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/jamopp-ext.tests-6.0.0-SNAPSHOT.jar /app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar
+COPY --from=build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/jamopp-ext.tests-6.0.0.jar /app/jamopp-ext.tests-6.0.0.jar
 COPY --from=build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/dependency /app/dependency/
 COPY --from=teastore-build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/src-bulk/TeaStore /app/jamopp-ext.tests/target/src-bulk/TeaStore/
 
 WORKDIR /app
-ENTRYPOINT ["java", "-jar", "/app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-jar", "/app/jamopp-ext.tests-6.0.0.jar"]
