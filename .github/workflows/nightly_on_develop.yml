@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Download P2 Repository
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: p2-jamopp
           path: p2-jamopp
