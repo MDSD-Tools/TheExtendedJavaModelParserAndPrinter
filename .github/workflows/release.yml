@@ -36,7 +36,7 @@ jobs:
           release-version: ${{ inputs.release-version }}
           link-path: ${{ env.DEPLOY_PATH }}
       - name: Setup Apache Maven Central
-        uses: actions/setup-java@6
+        uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: 'temurin'
