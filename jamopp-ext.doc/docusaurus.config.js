@@ -87,10 +87,14 @@ const config = {
             label: 'Documentation',
           },
           {
+            type: 'docsVersionDropdown',
+            position: 'right'
+          },
+          {
             href: 'https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter',
             label: 'GitHub',
             position: 'right',
-          },
+          }
         ],
       },
       footer: {
