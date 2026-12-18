@@ -7,9 +7,9 @@ RUN apk update &&\
     git submodule init &&\
     git submodule update &&\
     apk del git
-WORKDIR /etc/jamopp/jamopp-ext.tests/target/src-bulk/TeaStore
-RUN cp /etc/jamopp/mvnw ./mvnw &&\
-    cp -r /etc/jamopp/.mvn ./.mvn &&\
+WORKDIR /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/src-bulk/TeaStore
+RUN cp /etc/jamopp/jamopp-ext.parent/mvnw ./mvnw &&\
+    cp -r /etc/jamopp/jamopp-ext.parent/.mvn ./.mvn &&\
     ./mvnw install -Dmaven.test.skip=true &&\
     ./mvnw dependency:copy-dependencies &&\
     rm -r ./.mvn &&\
@@ -18,14 +18,14 @@ RUN cp /etc/jamopp/mvnw ./mvnw &&\
 FROM jdk-17-src AS build
 
 COPY . /etc/jamopp
-WORKDIR /etc/jamopp
+WORKDIR /etc/jamopp/jamopp-ext.parent
 RUN ./mvnw package -Dmaven.test.skip=true
 
 FROM jdk-17-src
 
-COPY --from=build /etc/jamopp/jamopp-ext.tests/target/jamopp-ext.tests-6.0.0-SNAPSHOT.jar /app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar
-COPY --from=build /etc/jamopp/jamopp-ext.tests/target/dependency /app/dependency/
-COPY --from=teastore-build /etc/jamopp/jamopp-ext.tests/target/src-bulk/TeaStore /app/jamopp-ext.tests/target/src-bulk/TeaStore/
+COPY --from=build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/jamopp-ext.tests-6.0.0-SNAPSHOT.jar /app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar
+COPY --from=build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/dependency /app/dependency/
+COPY --from=teastore-build /etc/jamopp/jamopp-ext.parent/jamopp-ext.tests/target/src-bulk/TeaStore /app/jamopp-ext.tests/target/src-bulk/TeaStore/
 
 WORKDIR /app
 ENTRYPOINT ["java", "-jar", "/app/jamopp-ext.tests-6.0.0-SNAPSHOT.jar"]

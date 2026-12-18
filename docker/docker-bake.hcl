@@ -8,7 +8,7 @@ target "jdk-17-src" {
 }
 
 target "jamopp" {
-  context = "../jamopp-ext.parent"
+  context = ".."
   dockerfile = "./docker/Dockerfile"
   contexts = {
     jdk-17-src = "target:jdk-17-src"
