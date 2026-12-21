@@ -32,7 +32,7 @@ jobs:
           remote-port: ${{ secrets.DEPLOYMENT_REMOTE_PORT }}
           server-ssh-key: ${{ secrets.DEPLOYMENT_SERVER_SSH_KEY }}
           local-source: './jamopp-ext.parent/jamopp-ext.p2/target/repository/*'
-          remote-target: '${{ env.DEPLOY_PATH }}/release/${{ inputs.release-version }}'
+          remote-target: '${{ env.DEPLOY_PATH }}/releases/${{ inputs.release-version }}'
           release-version: ${{ inputs.release-version }}
           link-path: ${{ env.DEPLOY_PATH }}
       - name: Setup Apache Maven Central
